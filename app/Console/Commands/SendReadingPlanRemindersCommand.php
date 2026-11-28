@@ -20,7 +20,7 @@ class SendReadingPlanRemindersCommand extends Command
         $approachingDate = $today->copy()->addDays(3); 
 
         $plans = ReadingPlan::with(['user', 'book'])
-            ->where('status', '!=', ReadingPlanStatus::Completed)
+            ->where('status', '!=', ReadingPlanStatus::Completed->value)
             ->get();
 
         $notifiedCount = 0;
@@ -30,14 +30,18 @@ class SendReadingPlanRemindersCommand extends Command
                 continue;
             }
 
-            $targetDate = Carbon::parse($plan->target_date, )
+            $targetDate = Carbon::parse($plan->target_date)
             ->timezone('Asia/Tokyo')
             ->startOfDay();
             
             $bookTitle = $plan->book?->title ?? '対象書籍';
 
+            $currentStatus = $plan->status instanceof ReadingPlanStatus
+                ? $plan->status->value
+                : (string) $plan->status;
+
             if ($targetDate->lt($today)) {
-                if ($plan->status !== ReadingPlanStatus::Overdue->value) {
+                if ($currentStatus !== ReadingPlanStatus::Overdue->value) {
                     $plan->update([
                         'status' => ReadingPlanStatus::Overdue->value,
                     ]);

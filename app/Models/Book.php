@@ -23,6 +23,10 @@ class Book extends Model
         'image_url',
     ];
 
+    protected $casts = [
+        'published_date' => 'date',
+    ];
+    
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -52,4 +56,5 @@ class Book extends Model
 
         return $this->favoritedBy()->where('user_id', Auth::id())->exists();
     }
+
 }

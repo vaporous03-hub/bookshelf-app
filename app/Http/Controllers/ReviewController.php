@@ -6,6 +6,7 @@ use App\Models\Book;
 use App\Models\Review;
 use App\Http\Requests\StoreReviewRequest;
 use App\Http\Requests\UpdateReviewRequest;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
 class ReviewController extends Controller
@@ -68,5 +69,18 @@ class ReviewController extends Controller
         return redirect()
             ->route('books.show', $bookId)
             ->with('success', 'レビューを削除しました。');
+    }
+
+    public function like(Review $review): RedirectResponse
+    {
+        $userId = Auth::id();
+
+       $result = $review->likedByUsers()->toggle($userId);
+
+        $message = count($result['attached']) > 0
+            ? 'いいねしました。'
+            : 'いいねを取り消しました。';
+
+        return back()->with('success', $message);
     }
 }
